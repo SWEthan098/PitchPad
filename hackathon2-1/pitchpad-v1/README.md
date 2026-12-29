@@ -90,25 +90,14 @@ npm install
 ### 2. Configure env
 ```bash
 cp .env.example .env.local
-# Fill in: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
-#          SUPABASE_SERVICE_ROLE_KEY, DATABASE_URL, AUTH_SECRET,
-#          ANTHROPIC_API_KEY, OPENAI_API_KEY
+# Fill in: DATABASE_URL, AUTH_SECRET, ANTHROPIC_API_KEY, OPENAI_API_KEY
 ```
 
 ### 3. Database setup
-Option A — Supabase SQL editor (recommended):
-- Open Supabase → SQL Editor → paste `supabase/migrations/001_initial.sql`
+Use a new Supabase project. Open SQL Editor, paste all of `supabase/setup.sql`, and run it once.
+You do not need a Prisma account: Prisma is only the library this app uses to talk to Postgres.
 
-Option B — Prisma:
-```bash
-npx prisma db push
-npx prisma generate
-```
-
-Option C — Supabase CLI:
-```bash
-npx supabase db push
-```
+Do not run `supabase/migrations/001_initial.sql`. It is an older schema that the app does not use.
 
 ### 4. Generate Supabase types (optional but recommended)
 ```bash

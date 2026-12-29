@@ -1,3 +1,4 @@
+-- NOT USED BY THE APP. For a new database run supabase/setup.sql instead.
 -- PitchPad — Supabase initial schema
 -- Run via: supabase db push  OR  paste into Supabase SQL editor
 

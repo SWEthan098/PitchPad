@@ -9,7 +9,7 @@ cd hackathon2-1/pitchpad-v1
 npm ci
 cp .env.example .env.local     # fill in the four required values
 cp .env.local .env             # the prisma CLI reads .env
-npm run db:push                # use the direct (5432) connection string for this step
+npm run db:push                # or paste supabase/setup.sql into the Supabase SQL Editor
 npm run db:seed                # test accounts for a LOCAL database only
 npm run dev
 ```
