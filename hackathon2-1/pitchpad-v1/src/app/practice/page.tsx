@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { RECORDER_OPTIONS, recordingFile } from '@/lib/recording'
 
 export default function PracticePage() {
   const router = useRouter()
@@ -41,7 +42,7 @@ export default function PracticePage() {
     setError('')
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      const mr = new MediaRecorder(stream)
+      const mr = new MediaRecorder(stream, RECORDER_OPTIONS)
       chunksRef.current = []
       mr.ondataavailable = e => { if (e.data.size > 0) chunksRef.current.push(e.data) }
       mr.start(100)
@@ -55,13 +56,13 @@ export default function PracticePage() {
     }
   }
 
-  async function stop(): Promise<{ blob: Blob; durationSec: number }> {
+  async function stop(): Promise<{ file: File; durationSec: number }> {
     clearInterval(timerRef.current)
     const durationSec = Math.round((Date.now() - startTimeRef.current) / 1000)
     return new Promise(resolve => {
       const mr = mrRef.current!
       mr.onstop = () => resolve({
-        blob: new Blob(chunksRef.current, { type: 'audio/webm' }),
+        file: recordingFile(chunksRef.current, mr.mimeType),
         durationSec
       })
       mr.stop()
@@ -71,12 +72,12 @@ export default function PracticePage() {
   }
 
   async function stopAndAnalyze() {
-    const { blob, durationSec } = await stop()
+    const { file, durationSec } = await stop()
     setProcessing(true)
     setError('')
     try {
       const formData = new FormData()
-      formData.append('audio', blob, 'recording.webm')
+      formData.append('audio', file)
       formData.append('duration', durationSec.toString())
 
       const res = await fetch(`/api/ideas/${selectedId}/practice`, {

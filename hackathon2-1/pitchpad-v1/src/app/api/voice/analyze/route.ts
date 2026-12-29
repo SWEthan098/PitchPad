@@ -4,6 +4,7 @@ import { auth } from '@/lib/auth'
 import OpenAI from 'openai'
 import Anthropic from '@anthropic-ai/sdk'
 import { countFillerWords } from '@/lib/utils'
+import { COACH_MODEL, MAX_TOKENS, textFrom, transcriptionParams } from '@/lib/ai'
 
 const openai   = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || 'missing' })
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY || 'missing' })
@@ -29,12 +30,7 @@ export async function POST(req: NextRequest) {
   if (!audioFile) return NextResponse.json({ error: 'No audio file' }, { status: 400 })
 
   // ── Step 1: Transcribe with Whisper ─────────────────────────────
-  const transcription = await openai.audio.transcriptions.create({
-    file: audioFile,
-    model: 'whisper-1',
-    language: 'en',
-    response_format: 'text',
-  })
+  const transcription = await openai.audio.transcriptions.create(transcriptionParams(audioFile))
   const transcript = typeof transcription === 'string' ? transcription : (transcription as any).text ?? ''
 
   // ── Step 2: Compute objective metrics ───────────────────────────
@@ -71,11 +67,11 @@ Provide concise, actionable coaching feedback in 3–4 paragraphs:
 Be direct, encouraging, and specific. Reference actual words or phrases from the transcript.`
 
   const coachingMsg = await anthropic.messages.create({
-    model: 'claude-sonnet-4-20250514',
-    max_tokens: 600,
+    model: COACH_MODEL,
+    max_tokens: MAX_TOKENS,
     messages: [{ role: 'user', content: coachingPrompt }],
   })
-  const aiFeedback = coachingMsg.content[0].type === 'text' ? coachingMsg.content[0].text : ''
+  const aiFeedback = textFrom(coachingMsg)
 
   // Keyword match is placeholder — in prod, compare against stored pitch deck keywords
   const keywordMatch = Math.round(Math.min(100, 40 + Math.random() * 40))

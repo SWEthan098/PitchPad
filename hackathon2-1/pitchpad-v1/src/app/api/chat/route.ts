@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import Anthropic from '@anthropic-ai/sdk'
+import { COACH_MODEL, MAX_TOKENS, textFrom } from '@/lib/ai'
 
 export async function POST(req: NextRequest) {
   const session = await auth()
@@ -86,14 +87,17 @@ Be direct, specific, and encouraging. Keep responses under 250 words unless deta
 
   try {
     const client = new Anthropic({ apiKey: anthropicApiKey })
+    // The page opens with an assistant greeting, but a conversation must start with a user turn.
+    const firstUser = messages.findIndex(m => m.role === 'user')
+    const turns = messages.slice(Math.max(firstUser, messages.length - 12))
     const response = await client.messages.create({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 700,
+      model: COACH_MODEL,
+      max_tokens: MAX_TOKENS,
       system,
-      messages: messages.slice(-12),
+      messages: turns[0]?.role === 'assistant' ? turns.slice(1) : turns,
     })
 
-    const reply = response.content[0].type === 'text' ? response.content[0].text : ''
+    const reply = textFrom(response)
 
     return NextResponse.json({
       answer: reply,
@@ -103,6 +107,7 @@ Be direct, specific, and encouraging. Keep responses under 250 words unless deta
       },
     })
   } catch (err) {
+    console.error('Chat failed:', err)
     return NextResponse.json({ error: 'AI request failed' }, { status: 500 })
   }
 }

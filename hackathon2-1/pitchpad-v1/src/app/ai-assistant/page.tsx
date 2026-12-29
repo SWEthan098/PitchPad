@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import { RECORDER_OPTIONS, recordingFile } from '@/lib/recording'
 
 interface Msg { role: 'user' | 'assistant'; content: string }
 
@@ -77,7 +78,7 @@ export default function AIAssistantPage() {
   async function startRecording() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      const mr = new MediaRecorder(stream)
+      const mr = new MediaRecorder(stream, RECORDER_OPTIONS)
       chunksRef.current = []
       mr.ondataavailable = e => { if (e.data.size > 0) chunksRef.current.push(e.data) }
       mr.start(100)
@@ -95,9 +96,9 @@ export default function AIAssistantPage() {
     setProcessing(true)
 
     const durationSec = Math.round((Date.now() - startTimeRef.current) / 1000)
-    const blob = await new Promise<Blob>(resolve => {
+    const file = await new Promise<File>(resolve => {
       const mr = mrRef.current!
-      mr.onstop = () => resolve(new Blob(chunksRef.current, { type: 'audio/webm' }))
+      mr.onstop = () => resolve(recordingFile(chunksRef.current, mr.mimeType))
       mr.stop()
       mr.stream.getTracks().forEach(t => t.stop())
     })
@@ -110,7 +111,7 @@ export default function AIAssistantPage() {
       }
 
       const formData = new FormData()
-      formData.append('audio', blob, 'recording.webm')
+      formData.append('audio', file)
       formData.append('duration', durationSec.toString())
 
       const res = await fetch(`/api/ideas/${selectedIdea}/practice`, {
@@ -120,7 +121,7 @@ export default function AIAssistantPage() {
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || 'Analysis failed')
 
-      const score = data.evaluation?.delivery_score || 5
+      const score = data.evaluation?.delivery_score ?? '—'
       let feedback = `Delivery Score: ${score}/10\n\n`
       if (data.evaluation?.overall) feedback += `Overall: ${data.evaluation.overall}\n\n`
       if (data.evaluation?.strengths) feedback += `Strengths: ${data.evaluation.strengths}\n\n`

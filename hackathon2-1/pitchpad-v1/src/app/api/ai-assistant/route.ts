@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { getSupabaseServerClient } from '@/lib/supabase'
 import Anthropic from '@anthropic-ai/sdk'
+import { COACH_MODEL, MAX_TOKENS, textFrom } from '@/lib/ai'
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY || 'missing' })
 
@@ -81,12 +82,12 @@ Your role:
 Tone: Direct, encouraging, specific. Keep responses under 250 words unless asked for detail.`
 
   const response = await client.messages.create({
-    model: 'claude-sonnet-4-20250514',
-    max_tokens: 600,
+    model: COACH_MODEL,
+    max_tokens: MAX_TOKENS,
     system: systemPrompt,
     messages: messages.slice(-12), // last 12 turns
   })
 
-  const text = response.content[0].type === 'text' ? response.content[0].text : ''
+  const text = textFrom(response)
   return NextResponse.json({ data: text })
 }

@@ -5,6 +5,9 @@ import { prisma } from '@/lib/prisma'
 import OpenAI from 'openai'
 import Anthropic from '@anthropic-ai/sdk'
 import { countFillerWords } from '@/lib/utils'
+import { COACH_MODEL, MAX_TOKENS, parseJsonObject, textFrom, transcriptionParams } from '@/lib/ai'
+
+export const maxDuration = 60
 
 const IDEAL_WPM_MIN = 130
 const IDEAL_WPM_MAX = 160
@@ -45,13 +48,17 @@ export async function POST(
     select: { title: true, solution: true, market: true },
   })
 
-  const transcription = await openai.audio.transcriptions.create({
-    file: audioFile,
-    model: 'whisper-1',
-    language: 'en',
-    response_format: 'text',
-  })
-  const transcript = typeof transcription === 'string' ? transcription : (transcription as any).text ?? ''
+  let transcript = ''
+  try {
+    const transcription = await openai.audio.transcriptions.create(transcriptionParams(audioFile))
+    transcript = typeof transcription === 'string' ? transcription : (transcription as any).text ?? ''
+  } catch (err) {
+    console.error('Practice transcription failed:', err)
+    return NextResponse.json({ error: 'Could not transcribe the recording. Please try again.' }, { status: 502 })
+  }
+  if (!transcript.trim()) {
+    return NextResponse.json({ error: 'No speech was detected. Check your microphone and try again.' }, { status: 422 })
+  }
 
   const wordCount = transcript.split(/\s+/).filter(Boolean).length
   const wpm = durationSec > 0 ? Math.round((wordCount / durationSec) * 60) : 0
@@ -79,12 +86,15 @@ export async function POST(
       : 50
   }
 
-  const coachMsg = await anthropic.messages.create({
-    model: 'claude-sonnet-4-20250514',
-    max_tokens: 800,
-    messages: [{
-      role: 'user',
-      content: `You are a pitch delivery coach. Analyze this recorded pitch transcript and rate the delivery.
+  // The measured metrics above stand on their own, so a coaching failure must not lose the session.
+  let aiText = ''
+  try {
+    const coachMsg = await anthropic.messages.create({
+      model: COACH_MODEL,
+      max_tokens: MAX_TOKENS,
+      messages: [{
+        role: 'user',
+        content: `You are a pitch delivery coach. Analyze this recorded pitch transcript and rate the delivery.
 
 TRANSCRIPT:
 ${transcript}
@@ -110,15 +120,17 @@ Rating guide:
 10: Outstanding (investor-ready, memorable delivery)
 
 Be direct, specific, and encouraging. Return ONLY valid JSON.`
-    }],
-  })
+      }],
+    })
+    aiText = textFrom(coachMsg)
+  } catch (err) {
+    console.error('Practice coaching failed:', err)
+  }
 
-  const aiText = coachMsg.content[0].type === 'text' ? coachMsg.content[0].text : '{}'
-  let evaluation: any = {}
-  try {
-    evaluation = JSON.parse(aiText.replace(/```json\n?|```\n?/g, '').trim())
-  } catch {
-    evaluation = { delivery_score: 5, overall: aiText, strengths: '', improvements: '', pacing: '' }
+  // No score is better than an invented one: delivery_score stays null when there is no valid evaluation.
+  const evaluation: any = parseJsonObject(aiText) ?? {
+    delivery_score: null,
+    overall: aiText || 'AI coaching is unavailable right now. Your measured metrics are below.',
   }
 
   const practiceSession = await prisma.practiceSession.create({
@@ -138,7 +150,7 @@ Be direct, specific, and encouraging. Return ONLY valid JSON.`
   return NextResponse.json({
     transcript,
     evaluation: {
-      delivery_score: evaluation.delivery_score ?? 5,
+      delivery_score: evaluation.delivery_score ?? null,
       overall: evaluation.overall ?? '',
       strengths: evaluation.strengths ?? '',
       improvements: evaluation.improvements ?? '',

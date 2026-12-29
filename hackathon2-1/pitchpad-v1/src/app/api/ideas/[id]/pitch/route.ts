@@ -3,6 +3,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import Anthropic from '@anthropic-ai/sdk'
+import { COACH_MODEL, MAX_TOKENS, parseJsonObject, textFrom } from '@/lib/ai'
+
+export const maxDuration = 60
 
 const SYSTEM_PROMPT = `You are an expert pitch consultant for Lenovo's PitchPad platform.
 Given an idea and reviewer feedback, generate an 8-slide investor pitch deck.
@@ -62,18 +65,25 @@ export async function POST(
       ).join('\n')
     : 'No reviewer feedback yet.'
 
-  const message = await client.messages.create({
-    model: 'claude-sonnet-4-20250514',
-    max_tokens: 2000,
-    system: SYSTEM_PROMPT,
-    messages: [{
-      role: 'user',
-      content: `TITLE: ${idea.title}\nPROBLEM: ${idea.problem}\nSOLUTION: ${idea.solution}\nMARKET: ${idea.market}\n${idea.ask ? `ASK: ${idea.ask}\n` : ''}FEEDBACK:\n${feedbackText}`
-    }],
-  })
-
-  const text = message.content[0].type === 'text' ? message.content[0].text : ''
-  const deckData = JSON.parse(text.replace(/```json\n?|```\n?/g, '').trim())
+  let deckData: any = null
+  try {
+    const message = await client.messages.create({
+      model: COACH_MODEL,
+      max_tokens: MAX_TOKENS,
+      system: SYSTEM_PROMPT,
+      messages: [{
+        role: 'user',
+        content: `TITLE: ${idea.title}\nPROBLEM: ${idea.problem}\nSOLUTION: ${idea.solution}\nMARKET: ${idea.market}\n${idea.ask ? `ASK: ${idea.ask}\n` : ''}FEEDBACK:\n${feedbackText}`
+      }],
+    })
+    deckData = parseJsonObject(textFrom(message))
+  } catch (err) {
+    console.error('Deck generation failed:', err)
+    return NextResponse.json({ error: 'Deck generation failed. Please try again.' }, { status: 502 })
+  }
+  if (!deckData?.slides?.length) {
+    return NextResponse.json({ error: 'The AI returned an incomplete deck. Please try again.' }, { status: 502 })
+  }
 
   // Upsert pitch deck
   const existingDeck = await prisma.pitchDeck.findFirst({
