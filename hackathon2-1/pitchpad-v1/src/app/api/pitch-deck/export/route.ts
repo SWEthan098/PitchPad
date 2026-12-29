@@ -15,9 +15,9 @@ export async function POST(req: NextRequest) {
     const pptx = new PptxGenJS()
 
     pptx.layout = 'LAYOUT_WIDE'
-    pptx.author = 'PitchPad - Lenovo Innovation'
+    pptx.author = 'PitchPad'
 
-    const LENOVO_RED = 'E2001A'
+    const BRAND_RED = 'E2001A'
     const DARK = '111111'
     const GRAY = '666666'
     const LIGHT_GRAY = 'F2F2F2'
@@ -29,13 +29,13 @@ export async function POST(req: NextRequest) {
 
       s.addShape(pptx.ShapeType.rect, {
         x: 0, y: 0, w: '100%', h: 0.06,
-        fill: { color: LENOVO_RED },
+        fill: { color: BRAND_RED },
         line: { type: 'none' },
       })
 
       s.addText(String(slide.type || '').toUpperCase(), {
         x: 0.5, y: 0.25, w: 2, h: 0.25,
-        fontSize: 8, bold: true, color: slide.type === 'cover' ? 'AAAAAA' : LENOVO_RED,
+        fontSize: 8, bold: true, color: slide.type === 'cover' ? 'AAAAAA' : BRAND_RED,
         fontFace: 'IBM Plex Sans',
       })
 
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
 
       s.addShape(pptx.ShapeType.rect, {
         x: 0.5, y: 0.65, w: 0.4, h: 0.04,
-        fill: { color: LENOVO_RED },
+        fill: { color: BRAND_RED },
         line: { type: 'none' },
       })
 
@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
         })
         s.addText(slide.metric.value, {
           x: 9.2, y: 1.8, w: 2.8, h: 0.7,
-          fontSize: 28, bold: false, color: LENOVO_RED,
+          fontSize: 28, bold: false, color: BRAND_RED,
           fontFace: 'IBM Plex Mono', align: 'center',
         })
         s.addText(String(slide.metric.label || '').toUpperCase(), {
@@ -102,7 +102,7 @@ export async function POST(req: NextRequest) {
       }
 
       if (slide.type === 'cover') {
-        s.addText('LENOVO PITCHPAD', {
+        s.addText('PITCHPAD', {
           x: 0.5, y: 6.8, w: 5, h: 0.3,
           fontSize: 9, color: '444444', fontFace: 'IBM Plex Mono',
         })

@@ -1,4 +1,4 @@
-// src/app/page.tsx - Lenovo-inspired landing
+// src/app/page.tsx - landing page
 import Link from 'next/link'
 import { auth } from '@/lib/auth'
 import { redirect } from 'next/navigation'
@@ -18,7 +18,6 @@ export default async function HomePage() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ width: 18, height: 18, background: '#E2001A', borderRadius: 1 }} />
             <span style={{ fontFamily: 'IBM Plex Sans', fontWeight: 600, fontSize: 15, color: '#111', letterSpacing: '-0.02em' }}>PitchPad</span>
-            <span style={{ fontSize: 12, color: '#CCC', marginLeft: 4 }}>by Lenovo Innovation Labs</span>
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
             <Link href="/auth/login" className="lv-btn lv-btn-ghost lv-btn-sm">Sign in</Link>
@@ -143,7 +142,7 @@ export default async function HomePage() {
 
       {/* Footer */}
       <footer style={{ borderTop: '1px solid #E6E6E6', padding: '20px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', maxWidth: 1200, margin: '0 auto' }}>
-        <span style={{ fontSize: 12, color: '#CCC' }}>© 2025 Lenovo Innovation Labs</span>
+        <span style={{ fontSize: 12, color: '#CCC' }}>© 2026 PitchPad</span>
         <span style={{ fontSize: 11, color: '#E6E6E6', fontFamily: 'IBM Plex Mono' }}>PitchPad v2.0</span>
       </footer>
     </main>

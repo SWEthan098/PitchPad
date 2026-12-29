@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  const system = `You are an expert pitch coach embedded in PitchPad, Lenovo's innovation platform.
+  const system = `You are an expert pitch coach embedded in PitchPad, a pitch practice and coaching platform.
 
 ${contextLines.join('\n\n')}
 

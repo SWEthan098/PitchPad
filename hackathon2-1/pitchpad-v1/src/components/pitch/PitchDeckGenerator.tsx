@@ -12,13 +12,13 @@ interface Props {
 
 function SlideCard({ slide, index }: { slide: PitchSlide; index: number }) {
   const TYPE_COLORS: Record<string, string> = {
-    cover:    'text-lenovo-red',
+    cover:    'text-lv-red',
     problem:  'text-signal-amber',
     solution: 'text-signal-green',
     market:   'text-signal-blue',
     traction: 'text-tp-200',
     team:     'text-tp-200',
-    ask:      'text-lenovo-red',
+    ask:      'text-lv-red',
     summary:  'text-tp-300',
   }
 
@@ -42,7 +42,7 @@ function SlideCard({ slide, index }: { slide: PitchSlide; index: number }) {
             <ul className="space-y-1">
               {slide.bullets.map((b, i) => (
                 <li key={i} className="flex gap-2 text-xs text-tp-400 font-light">
-                  <span className="text-lenovo-red shrink-0 mt-0.5">—</span>
+                  <span className="text-lv-red shrink-0 mt-0.5">—</span>
                   <span>{b}</span>
                 </li>
               ))}
@@ -50,7 +50,7 @@ function SlideCard({ slide, index }: { slide: PitchSlide; index: number }) {
           )}
           {slide.metric && (
             <div className="mt-2 inline-flex items-baseline gap-1.5 bg-tp-800 border border-tp-700 px-3 py-1.5 rounded-sm">
-              <span className="font-mono text-lg font-light text-lenovo-red">{slide.metric.value}</span>
+              <span className="font-mono text-lg font-light text-lv-red">{slide.metric.value}</span>
               <span className="font-mono text-2xs text-tp-500 uppercase tracking-wider">{slide.metric.label}</span>
             </div>
           )}
@@ -114,11 +114,11 @@ export default function PitchDeckGenerator({ ideaId, existingDeck }: Props) {
   }
 
   return (
-    <div className="tp-surface border-lenovo-red/20">
+    <div className="tp-surface border-lv-red/20">
       {/* Header */}
       <div className="flex items-center justify-between p-5 border-b border-tp-700">
         <div className="flex items-center gap-3">
-          <div className="w-1 h-5 bg-lenovo-red" />
+          <div className="w-1 h-5 bg-lv-red" />
           <div>
             <h3 className="font-mono text-xs uppercase tracking-widest text-tp-300">AI Pitch Deck</h3>
             {deck && (
@@ -167,7 +167,7 @@ export default function PitchDeckGenerator({ ideaId, existingDeck }: Props) {
               {[0,1,2].map(i => (
                 <div
                   key={i}
-                  className="w-2 h-2 bg-lenovo-red rounded-full animate-bounce"
+                  className="w-2 h-2 bg-lv-red rounded-full animate-bounce"
                   style={{ animationDelay: `${i * 0.1}s` }}
                 />
               ))}

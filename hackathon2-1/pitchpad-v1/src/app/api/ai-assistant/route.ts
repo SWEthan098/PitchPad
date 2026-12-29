@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
     contextBlocks.push(`FEEDBACK SCORES (avg of ${feedbacks.length} reviews):\n• Clarity: ${avgC.toFixed(1)}/5\n• Market Fit: ${avgM.toFixed(1)}/5\n• Innovation: ${avgI.toFixed(1)}/5\n• Execution: ${avgE.toFixed(1)}/5`)
   }
 
-  const systemPrompt = `You are an expert pitch coach and innovation consultant embedded in PitchPad, Lenovo's internal idea development platform.
+  const systemPrompt = `You are an expert pitch coach and innovation consultant embedded in PitchPad, a pitch practice and coaching platform.
 
 ${contextBlocks.join('\n\n')}
 

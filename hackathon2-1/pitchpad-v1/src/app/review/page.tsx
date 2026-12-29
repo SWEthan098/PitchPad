@@ -28,7 +28,7 @@ export default async function ReviewQueuePage() {
   return (
     <div className="p-8 max-w-4xl mx-auto">
       <div className="mb-8 animate-fade-up">
-        <div className="w-6 h-0.5 bg-lenovo-red mb-4" />
+        <div className="w-6 h-0.5 bg-lv-red mb-4" />
         <h1 className="text-3xl font-light text-tp-white">Review queue</h1>
         <p className="text-tp-400 text-sm font-light mt-1">
           {submitted.length} awaiting first review · {inReview.length} in progress
@@ -96,7 +96,7 @@ function IdeaList({ ideas }: { ideas: any[] }) {
 
           {/* Main */}
           <div className="flex-1 min-w-0">
-            <h3 className="font-mono text-sm text-tp-white group-hover:text-lenovo-red transition-colors mb-1">
+            <h3 className="font-mono text-sm text-tp-white group-hover:text-lv-red transition-colors mb-1">
               {idea.title}
             </h3>
             <p className="text-xs text-tp-500 font-light leading-relaxed">

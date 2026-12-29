@@ -4,7 +4,7 @@ import { Toaster } from 'sonner'
 import { Providers } from './providers'
 
 export const metadata: Metadata = {
-  title: { default: 'PitchPad — Lenovo Innovation', template: '%s | PitchPad' },
+  title: { default: 'PitchPad', template: '%s | PitchPad' },
   description: 'Submit ideas, receive expert feedback, generate pitch decks with AI.',
 }
 

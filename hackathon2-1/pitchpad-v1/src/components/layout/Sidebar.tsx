@@ -39,7 +39,7 @@ export default function Sidebar({ user }: SidebarProps) {
     <aside className="w-56 flex flex-col border-r border-tp-800 bg-tp-900 shrink-0">
       {/* Logo */}
       <Link href="/" className="flex items-center gap-2.5 px-5 py-5 border-b border-tp-800">
-        <div className="w-3.5 h-3.5 bg-lenovo-red shrink-0" />
+        <div className="w-3.5 h-3.5 bg-lv-red shrink-0" />
         <span className="font-mono text-xs tracking-widest text-tp-white uppercase">PitchPad</span>
       </Link>
 
@@ -49,7 +49,7 @@ export default function Sidebar({ user }: SidebarProps) {
           'tp-badge text-2xs',
           user.role === 'REVIEWER'
             ? 'bg-signal-blue/10 text-signal-blue border border-signal-blue/20'
-            : 'bg-lenovo-red/10 text-lenovo-red border border-lenovo-red/20'
+            : 'bg-lv-red/10 text-lv-red border border-lv-red/20'
         )}>
           <span className="status-dot bg-current" />
           {user.role}
@@ -71,11 +71,11 @@ export default function Sidebar({ user }: SidebarProps) {
                   : 'text-tp-400 hover:text-tp-200 hover:bg-tp-800'
               )}
             >
-              <span className={cn('text-sm w-4 text-center', active && 'text-lenovo-red')}>
+              <span className={cn('text-sm w-4 text-center', active && 'text-lv-red')}>
                 {item.icon}
               </span>
               <span className="uppercase tracking-wider">{item.label}</span>
-              {active && <div className="ml-auto w-1 h-1 rounded-full bg-lenovo-red" />}
+              {active && <div className="ml-auto w-1 h-1 rounded-full bg-lv-red" />}
             </Link>
           )
         })}

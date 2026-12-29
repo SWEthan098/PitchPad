@@ -46,7 +46,7 @@ export function scoreToLabel(score: number): { label: string; color: string } {
   if (score >= 80) return { label: 'Strong', color: 'text-signal-green' }
   if (score >= 60) return { label: 'Good', color: 'text-signal-amber' }
   if (score >= 40) return { label: 'Fair', color: 'text-tp-200' }
-  return { label: 'Needs work', color: 'text-lenovo-red' }
+  return { label: 'Needs work', color: 'text-lv-red' }
 }
 
 export const FILLER_WORDS = [

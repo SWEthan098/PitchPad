@@ -1,4 +1,4 @@
--- ThinkPitch — Supabase initial schema
+-- PitchPad — Supabase initial schema
 -- Run via: supabase db push  OR  paste into Supabase SQL editor
 
 -- Enable UUID extension

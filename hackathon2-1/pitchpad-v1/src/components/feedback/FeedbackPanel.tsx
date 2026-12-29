@@ -40,7 +40,7 @@ function ScoreSelector({ value, onChange }: { value?: number; onChange: (v: numb
           className={`
             w-7 h-7 font-mono text-xs rounded-sm border transition-all
             ${(value ?? 0) >= n
-              ? 'bg-lenovo-red border-lenovo-red text-white'
+              ? 'bg-lv-red border-lv-red text-white'
               : 'bg-tp-900 border-tp-600 text-tp-500 hover:border-tp-400'
             }
           `}
@@ -90,7 +90,7 @@ function FeedbackCard({ feedback, isOwner }: { feedback: Feedback & { reviewer?:
         </div>
         <div className="flex items-center gap-2">
           {avgScore && (
-            <span className="font-mono text-xs text-lenovo-red tabular-nums">{avgScore}/5</span>
+            <span className="font-mono text-xs text-lv-red tabular-nums">{avgScore}/5</span>
           )}
           <span className={`tp-badge border text-2xs ${VISIBILITY_COLORS[feedback.visibility]}`}>
             {feedback.visibility}
@@ -106,7 +106,7 @@ function FeedbackCard({ feedback, isOwner }: { feedback: Feedback & { reviewer?:
               <span className="font-mono text-2xs text-tp-500 uppercase tracking-wider">{s.label}</span>
               <div className="flex gap-0.5">
                 {[1,2,3,4,5].map(n => (
-                  <div key={n} className={`w-2 h-2 rounded-full ${(s.value ?? 0) >= n ? 'bg-lenovo-red' : 'bg-tp-700'}`} />
+                  <div key={n} className={`w-2 h-2 rounded-full ${(s.value ?? 0) >= n ? 'bg-lv-red' : 'bg-tp-700'}`} />
                 ))}
               </div>
             </div>
@@ -170,7 +170,7 @@ export default function FeedbackPanel({ ideaId, feedbacks, isReviewer, isOwner }
       {/* Section header */}
       <div className="flex items-center justify-between mb-5">
         <div className="flex items-center gap-3">
-          <div className="w-1 h-5 bg-lenovo-red" />
+          <div className="w-1 h-5 bg-lv-red" />
           <h2 className="font-mono text-xs uppercase tracking-widest text-tp-400">
             Feedback
           </h2>
@@ -187,7 +187,7 @@ export default function FeedbackPanel({ ideaId, feedbacks, isReviewer, isOwner }
 
       {/* Feedback form */}
       {showForm && isReviewer && (
-        <div className="tp-surface p-6 mb-5 border-lenovo-red/30">
+        <div className="tp-surface p-6 mb-5 border-lv-red/30">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
             {/* Dimension scores */}
             <div>
@@ -217,7 +217,7 @@ export default function FeedbackPanel({ ideaId, feedbacks, isReviewer, isOwner }
                 className="tp-input w-full resize-none leading-relaxed"
               />
               {errors.content && (
-                <p className="mt-1 text-xs font-mono text-lenovo-red">{errors.content.message}</p>
+                <p className="mt-1 text-xs font-mono text-lv-red">{errors.content.message}</p>
               )}
             </div>
 
@@ -235,7 +235,7 @@ export default function FeedbackPanel({ ideaId, feedbacks, isReviewer, isOwner }
                       className={`
                         tp-badge border cursor-pointer transition-all text-2xs
                         ${visibility === v
-                          ? 'border-lenovo-red text-lenovo-red bg-lenovo-red/10'
+                          ? 'border-lv-red text-lv-red bg-lv-red/10'
                           : 'border-tp-600 text-tp-400 hover:border-tp-400'
                         }
                       `}
@@ -253,7 +253,7 @@ export default function FeedbackPanel({ ideaId, feedbacks, isReviewer, isOwner }
                   onClick={() => setValue('isAnonymous', !isAnonymous)}
                   className={`
                     w-9 h-5 rounded-full border transition-all relative
-                    ${isAnonymous ? 'bg-lenovo-red border-lenovo-red' : 'bg-tp-800 border-tp-600'}
+                    ${isAnonymous ? 'bg-lv-red border-lv-red' : 'bg-tp-800 border-tp-600'}
                   `}
                 >
                   <div className={`

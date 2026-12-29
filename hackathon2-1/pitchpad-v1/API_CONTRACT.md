@@ -1,4 +1,4 @@
-# ThinkPitch — API Contract
+# PitchPad — API Contract
 
 Base URL (local): `http://localhost:3000`  
 Base URL (prod): `https://your-app.vercel.app`

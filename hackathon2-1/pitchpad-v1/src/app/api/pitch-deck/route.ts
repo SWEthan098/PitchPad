@@ -9,7 +9,7 @@ import type { PitchSlide } from '@/types'
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY || 'missing' })
 
-const SYSTEM_PROMPT = `You are an expert pitch deck consultant for Lenovo's PitchPad innovation platform.
+const SYSTEM_PROMPT = `You are an expert pitch deck consultant for the PitchPad platform.
 Given an idea and reviewer feedback, generate an 8-slide investor pitch deck.
 
 Return ONLY a valid JSON object:

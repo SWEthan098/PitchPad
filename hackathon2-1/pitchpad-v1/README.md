@@ -1,6 +1,6 @@
-# PitchPad v2.0 — Lenovo Innovation Platform
+# PitchPad v2.0
 
-> Lenovo.com design language · Next.js 14 · Supabase JS Client · IBM Plex · 5 core screens
+> Next.js 14 · Supabase JS Client · IBM Plex · 5 core screens
 
 ---
 
@@ -25,7 +25,7 @@
 
 | # | Screen          | Route            | Description                                      |
 |---|-----------------|------------------|--------------------------------------------------|
-| 1 | Login / Auth    | `/auth/login`    | Credentials sign-in, Lenovo.com light card UI    |
+| 1 | Login / Auth    | `/auth/login`    | Credentials sign-in, light card UI    |
 | 2 | Dashboard       | `/dashboard`     | Stats, recent ideas table, quick actions         |
 | 3 | Data Viz        | `/viz`           | Bar chart, radar chart, pipeline distribution    |
 | 4 | AI Assistant    | `/ai-assistant`  | Claude-powered pitch coaching chat               |
@@ -83,7 +83,7 @@ Creator                              Reviewer
 
 ### 1. Install
 ```bash
-unzip pitchpad-lenovo.zip && cd pitchpad-lenovo
+cd hackathon2-1/pitchpad-v1
 npm install
 ```
 
@@ -122,7 +122,7 @@ npm run dev  # → http://localhost:3000
 
 ---
 
-## Design System — Lenovo.com Faithful
+## Design System
 
 Tokens in `tailwind.config.ts` and `globals.css`:
 
@@ -158,7 +158,7 @@ Key classes:
 ```
 src/
 ├── app/
-│   ├── page.tsx                    # Landing (Lenovo promo style)
+│   ├── page.tsx                    # Landing page
 │   ├── auth/login/                 # Screen 1: Login
 │   ├── auth/register/              # Registration with role picker
 │   ├── dashboard/                  # Screen 2: Dashboard
@@ -180,7 +180,7 @@ src/
 │       ├── ai-assistant/           # Claude chat API
 │       └── alerts/                 # Alert CRUD
 ├── components/
-│   ├── layout/TopNav.tsx           # Lenovo.com-style nav with red stripe
+│   ├── layout/TopNav.tsx           # Top nav with red stripe
 │   ├── feedback/FeedbackPanel.tsx  # Reviewer form + rubric scoring
 │   ├── pitch/PitchDeckGenerator.tsx
 │   └── voice/

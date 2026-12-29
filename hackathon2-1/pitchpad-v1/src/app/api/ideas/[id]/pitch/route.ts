@@ -7,7 +7,7 @@ import { COACH_MODEL, MAX_TOKENS, parseJsonObject, textFrom } from '@/lib/ai'
 
 export const maxDuration = 60
 
-const SYSTEM_PROMPT = `You are an expert pitch consultant for Lenovo's PitchPad platform.
+const SYSTEM_PROMPT = `You are an expert pitch consultant for the PitchPad platform.
 Given an idea and reviewer feedback, generate an 8-slide investor pitch deck.
 
 Return ONLY valid JSON:

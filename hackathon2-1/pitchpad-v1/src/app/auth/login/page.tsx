@@ -210,7 +210,7 @@ function LoginContent() {
         </div>
 
         <p style={{ textAlign: 'center', fontSize: 11, color: '#CCC', marginTop: 20 }}>
-          Lenovo Innovation Labs · PitchPad
+          PitchPad
         </p>
 
         <style jsx>{`
