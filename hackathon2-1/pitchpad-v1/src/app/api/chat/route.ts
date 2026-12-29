@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { visibleIdeas } from '@/lib/access'
 import Anthropic from '@anthropic-ai/sdk'
 import { COACH_MODEL, MAX_TOKENS, textFrom } from '@/lib/ai'
 
@@ -51,7 +52,7 @@ export async function POST(req: NextRequest) {
   let feedbacks: any[] = []
   if (ideaId) {
     feedbacks = await prisma.feedback.findMany({
-      where: { ideaId },
+      where: { ideaId, idea: visibleIdeas(session.user) },
       orderBy: { createdAt: 'desc' },
       take: 5,
       select: { content: true, scoreclarity: true, scoreMarket: true, scoreInnovation: true, scoreExecution: true },

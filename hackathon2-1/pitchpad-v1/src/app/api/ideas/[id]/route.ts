@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { hideAnonymousReviewer, visibleIdeas } from '@/lib/access'
 
 export async function GET(
   req: NextRequest,
@@ -10,8 +11,8 @@ export async function GET(
   const session = await auth()
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const idea = await prisma.idea.findUnique({
-    where: { id: params.id },
+  const idea = await prisma.idea.findFirst({
+    where: { id: params.id, ...visibleIdeas(session.user) },
     include: {
       feedbacks: {
         orderBy: { createdAt: 'desc' },
@@ -45,6 +46,7 @@ export async function GET(
 
   return NextResponse.json({
     ...idea,
+    feedbacks: idea.feedbacks.map(f => hideAnonymousReviewer(f, session.user)),
     pitchScore,
     feedbackCount: idea.feedbacks.length,
   })

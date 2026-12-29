@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { hideAnonymousReviewer, visibleIdeas } from '@/lib/access'
 import { z } from 'zod'
 
 const schema = z.object({
@@ -27,8 +28,8 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 })
 
   // Verify idea exists
-  const idea = await prisma.idea.findUnique({
-    where: { id: parsed.data.ideaId },
+  const idea = await prisma.idea.findFirst({
+    where: { id: parsed.data.ideaId, ...visibleIdeas(session.user) },
   })
 
   if (!idea) return NextResponse.json({ error: 'Idea not found' }, { status: 404 })
@@ -72,7 +73,7 @@ export async function GET(req: NextRequest) {
   }
 
   const feedbacks = await prisma.feedback.findMany({
-    where: { ideaId },
+    where: { ideaId, idea: visibleIdeas(session.user) },
     orderBy: { createdAt: 'desc' },
     include: {
       reviewer: {
@@ -81,5 +82,5 @@ export async function GET(req: NextRequest) {
     }
   })
 
-  return NextResponse.json(feedbacks)
+  return NextResponse.json(feedbacks.map(f => hideAnonymousReviewer(f, session.user)))
 }

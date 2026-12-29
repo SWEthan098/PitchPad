@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { visibleIdeas } from '@/lib/access'
 import OpenAI from 'openai'
 import Anthropic from '@anthropic-ai/sdk'
 import { countFillerWords } from '@/lib/utils'
@@ -43,10 +44,11 @@ export async function POST(
 
   if (!audioFile) return NextResponse.json({ error: 'No audio file provided' }, { status: 400 })
 
-  const idea = await prisma.idea.findUnique({
-    where: { id: params.id },
+  const idea = await prisma.idea.findFirst({
+    where: { id: params.id, ...visibleIdeas(session.user) },
     select: { title: true, solution: true, market: true },
   })
+  if (!idea) return NextResponse.json({ error: 'Idea not found' }, { status: 404 })
 
   let transcript = ''
   try {

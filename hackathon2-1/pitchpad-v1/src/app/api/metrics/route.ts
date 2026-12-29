@@ -11,6 +11,9 @@ export async function GET(req: NextRequest) {
 
   // Get idea counts
   const whereClause = isReviewer ? {} : { authorId: session.user.id }
+  const feedbackWhere = isReviewer
+    ? { reviewerId: session.user.id }
+    : { idea: { authorId: session.user.id } }
 
   const [
     totalIdeas,
@@ -27,11 +30,9 @@ export async function GET(req: NextRequest) {
     prisma.idea.count({ where: { ...whereClause, status: 'IN_REVIEW' } }),
     prisma.idea.count({ where: { ...whereClause, status: 'COMPLETE' } }),
     prisma.idea.count({ where: { ...whereClause, status: 'DRAFT' } }),
-    isReviewer
-      ? prisma.feedback.count({ where: { reviewerId: session.user.id } })
-      : prisma.feedback.count(),
+    prisma.feedback.count({ where: feedbackWhere }),
     prisma.feedback.findMany({
-      where: isReviewer ? { reviewerId: session.user.id } : {},
+      where: feedbackWhere,
       select: {
         scoreclarity: true,
         scoreMarket: true,
