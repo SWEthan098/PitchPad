@@ -7,6 +7,7 @@ import { useSession, signOut } from 'next-auth/react'
 
 const creatorLinks = [
   { href: '/dashboard',    label: 'Dashboard'    },
+  { href: '/practice',     label: 'Practice'     },
   { href: '/ideas',        label: 'My Ideas'     },
   { href: '/ideas/new',    label: 'Submit Idea'  },
   { href: '/viz',          label: 'Analytics'    },
