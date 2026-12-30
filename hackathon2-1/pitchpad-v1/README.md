@@ -13,8 +13,8 @@
 | Database       | Supabase (Postgres)                         |
 | Realtime       | Supabase Realtime (alerts channel)          |
 | Auth           | NextAuth v5 (credentials) + Prisma adapter  |
-| AI — text      | Anthropic Claude (claude-sonnet-4-20250514) |
-| AI — voice     | OpenAI Whisper API                          |
+| AI — text      | Anthropic Claude (claude-haiku-5-5)         |
+| AI — voice     | OpenAI gpt-transcribe |
 | Voice capture  | Browser MediaRecorder API                   |
 | Styling        | Tailwind CSS + IBM Plex fonts               |
 | Export         | pptxgenjs (PowerPoint)                      |
