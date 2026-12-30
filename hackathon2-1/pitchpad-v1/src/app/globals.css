@@ -105,6 +105,16 @@
 }
 
 /* Landing page responsiveness */
+/* The full link row needs about 1000px. Below that, a menu button shows the same links. */
+.topnav-toggle { display: none; }
+@media (max-width: 1000px) {
+  .topnav-links { display: none !important; }
+  .topnav-toggle { display: flex; }
+}
+@media (min-width: 1001px) {
+  .topnav-mobile { display: none; }
+}
+
 @media (max-width: 1024px) {
   .lp-hero-grid {
     grid-template-columns: 1fr !important;

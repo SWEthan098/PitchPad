@@ -26,6 +26,7 @@ export default function TopNav() {
   const router = useRouter()
   const { data: session } = useSession()
   const [open, setOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   const user = session?.user
@@ -42,9 +43,10 @@ export default function TopNav() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  // Close dropdown on route change
+  // Close both menus on route change
   useEffect(() => {
     setOpen(false)
+    setMenuOpen(false)
   }, [pathname])
 
   async function handleSignOut() {
@@ -67,6 +69,12 @@ export default function TopNav() {
   }
 
   const initials = getInitials()
+
+  // Highlight only the most specific match, so /ideas/new does not also light up My Ideas
+  const current = links
+    .filter(l => pathname === l.href || pathname.startsWith(l.href + '/'))
+    .sort((a, b) => b.href.length - a.href.length)[0]
+  const isActive = (href: string) => current?.href === href
   const hasImage = !!user?.image
 
   return (
@@ -81,9 +89,9 @@ export default function TopNav() {
           </Link>
 
           {/* Nav */}
-          <nav style={{ display: 'flex', gap: 24, flex: 1, alignItems: 'flex-end', height: '100%' }}>
+          <nav className="topnav-links" style={{ display: 'flex', gap: 24, flex: 1, alignItems: 'flex-end', height: '100%' }}>
             {links.map(link => {
-              const active = pathname === link.href || (link.href !== '/dashboard' && pathname.startsWith(link.href))
+              const active = isActive(link.href)
               return (
                 <Link key={link.href} href={link.href}
                   className={`lv-nav-item ${active ? 'active' : ''}`}
@@ -113,6 +121,14 @@ export default function TopNav() {
                 <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
               </svg>
             </Link>
+
+            <button className="topnav-toggle" onClick={() => setMenuOpen(o => !o)} aria-expanded={menuOpen} aria-controls="mobile-menu"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              style={{ padding: 10, background: 'none', border: 'none', color: '#333', cursor: 'pointer' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+              </svg>
+            </button>
 
             {/* Profile Dropdown */}
             <div style={{ position: 'relative' }} ref={dropdownRef}>
@@ -364,6 +380,19 @@ export default function TopNav() {
           </div>
         </div>
       </div>
+
+      {/* Small screens: the same links, stacked */}
+      {menuOpen && (
+        <nav id="mobile-menu" className="topnav-mobile" style={{ borderTop: '1px solid #E6E6E6', background: '#fff', padding: '8px 0' }}>
+          {links.map(link => (
+            <Link key={link.href} href={link.href}
+              style={{ display: 'block', padding: '14px 24px', fontSize: 15, textDecoration: 'none',
+                color: isActive(link.href) ? '#E2001A' : '#333', fontWeight: isActive(link.href) ? 500 : 400 }}>
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+      )}
 
       <style jsx>{`
         .dropdown-item:hover {
