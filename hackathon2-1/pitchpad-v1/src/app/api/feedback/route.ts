@@ -2,7 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { hideAnonymousReviewer, visibleIdeas } from '@/lib/access'
+import { hideAnonymousReviewer, reviewableIdeas, visibleIdeas } from '@/lib/access'
 import { z } from 'zod'
 
 const schema = z.object({
@@ -19,21 +19,16 @@ const schema = z.object({
 export async function POST(req: NextRequest) {
   const session = await auth()
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  if (session.user.role !== 'REVIEWER' && session.user.role !== 'ADMIN') {
-    return NextResponse.json({ error: 'Only reviewers can submit feedback' }, { status: 403 })
-  }
-
   const body = await req.json()
   const parsed = schema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 })
 
-  // Verify idea exists
+  // Verify the idea exists and that this user may review it
   const idea = await prisma.idea.findFirst({
-    where: { id: parsed.data.ideaId, ...visibleIdeas(session.user) },
+    where: { id: parsed.data.ideaId, ...reviewableIdeas(session.user) },
   })
 
   if (!idea) return NextResponse.json({ error: 'Idea not found' }, { status: 404 })
-  if (idea.status === 'DRAFT') return NextResponse.json({ error: 'Cannot review a draft' }, { status: 400 })
 
   // Insert feedback
   const feedback = await prisma.feedback.create({

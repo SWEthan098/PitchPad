@@ -8,6 +8,7 @@ import { useSession, signOut } from 'next-auth/react'
 const creatorLinks = [
   { href: '/dashboard',    label: 'Dashboard'    },
   { href: '/practice',     label: 'Practice'     },
+  { href: '/classes',      label: 'Classes'      },
   { href: '/ideas',        label: 'My Ideas'     },
   { href: '/ideas/new',    label: 'Submit Idea'  },
   { href: '/viz',          label: 'Analytics'    },
@@ -17,6 +18,7 @@ const creatorLinks = [
 const reviewerLinks = [
   { href: '/dashboard',    label: 'Dashboard'    },
   { href: '/review',       label: 'Review Queue' },
+  { href: '/classes',      label: 'Classes'      },
   { href: '/viz',          label: 'Analytics'    },
   { href: '/ai-assistant', label: 'AI Assistant' },
 ]
@@ -72,7 +74,7 @@ export default function TopNav() {
 
   // Highlight only the most specific match, so /ideas/new does not also light up My Ideas
   const current = links
-    .filter(l => pathname === l.href || pathname.startsWith(l.href + '/'))
+    .filter(l => pathname === l.href || pathname.startsWith(l.href + '/') || (l.href === '/classes' && pathname.startsWith('/assignments/')))
     .sort((a, b) => b.href.length - a.href.length)[0]
   const isActive = (href: string) => current?.href === href
   const hasImage = !!user?.image

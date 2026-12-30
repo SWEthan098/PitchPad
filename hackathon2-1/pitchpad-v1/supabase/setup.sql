@@ -7,6 +7,9 @@
 BEGIN;
 
 -- CreateEnum
+CREATE TYPE "ClassRole" AS ENUM ('INSTRUCTOR', 'STUDENT');
+
+-- CreateEnum
 CREATE TYPE "UserRole" AS ENUM ('CREATOR', 'REVIEWER', 'ADMIN');
 
 -- CreateEnum
@@ -126,10 +129,58 @@ CREATE TABLE "PracticeSession" (
     "keywordMatch" INTEGER,
     "aiFeedback" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "ideaId" TEXT NOT NULL,
+    "ideaId" TEXT,
+    "assignmentId" TEXT,
     "userId" TEXT NOT NULL,
 
     CONSTRAINT "PracticeSession_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Classroom" (
+    "id" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "term" TEXT,
+    "joinCode" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "Classroom_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "ClassMember" (
+    "id" TEXT NOT NULL,
+    "role" "ClassRole" NOT NULL DEFAULT 'STUDENT',
+    "consentedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "classroomId" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+
+    CONSTRAINT "ClassMember_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Assignment" (
+    "id" TEXT NOT NULL,
+    "title" TEXT NOT NULL,
+    "instructions" TEXT NOT NULL,
+    "dueAt" TIMESTAMP(3),
+    "requiredTakes" INTEGER NOT NULL DEFAULT 1,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "classroomId" TEXT NOT NULL,
+
+    CONSTRAINT "Assignment_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "Submission" (
+    "id" TEXT NOT NULL,
+    "submittedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "assignmentId" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "takeId" TEXT NOT NULL,
+
+    CONSTRAINT "Submission_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateIndex
@@ -163,7 +214,31 @@ CREATE INDEX "PitchDeck_ideaId_idx" ON "PitchDeck"("ideaId");
 CREATE INDEX "PracticeSession_ideaId_idx" ON "PracticeSession"("ideaId");
 
 -- CreateIndex
+CREATE INDEX "PracticeSession_assignmentId_idx" ON "PracticeSession"("assignmentId");
+
+-- CreateIndex
 CREATE INDEX "PracticeSession_userId_idx" ON "PracticeSession"("userId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Classroom_joinCode_key" ON "Classroom"("joinCode");
+
+-- CreateIndex
+CREATE INDEX "ClassMember_userId_idx" ON "ClassMember"("userId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "ClassMember_classroomId_userId_key" ON "ClassMember"("classroomId", "userId");
+
+-- CreateIndex
+CREATE INDEX "Assignment_classroomId_idx" ON "Assignment"("classroomId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Submission_takeId_key" ON "Submission"("takeId");
+
+-- CreateIndex
+CREATE INDEX "Submission_userId_idx" ON "Submission"("userId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "Submission_assignmentId_userId_key" ON "Submission"("assignmentId", "userId");
 
 -- AddForeignKey
 ALTER TABLE "Account" ADD CONSTRAINT "Account_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -187,7 +262,28 @@ ALTER TABLE "PitchDeck" ADD CONSTRAINT "PitchDeck_ideaId_fkey" FOREIGN KEY ("ide
 ALTER TABLE "PracticeSession" ADD CONSTRAINT "PracticeSession_ideaId_fkey" FOREIGN KEY ("ideaId") REFERENCES "Idea"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "PracticeSession" ADD CONSTRAINT "PracticeSession_assignmentId_fkey" FOREIGN KEY ("assignmentId") REFERENCES "Assignment"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "PracticeSession" ADD CONSTRAINT "PracticeSession_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ClassMember" ADD CONSTRAINT "ClassMember_classroomId_fkey" FOREIGN KEY ("classroomId") REFERENCES "Classroom"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ClassMember" ADD CONSTRAINT "ClassMember_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Assignment" ADD CONSTRAINT "Assignment_classroomId_fkey" FOREIGN KEY ("classroomId") REFERENCES "Classroom"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Submission" ADD CONSTRAINT "Submission_assignmentId_fkey" FOREIGN KEY ("assignmentId") REFERENCES "Assignment"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Submission" ADD CONSTRAINT "Submission_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Submission" ADD CONSTRAINT "Submission_takeId_fkey" FOREIGN KEY ("takeId") REFERENCES "PracticeSession"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- Row-level security with no policies blocks Supabase's public API from reading these tables.
 -- The app is unaffected: it connects as the tables' owner through DATABASE_URL.
@@ -199,5 +295,9 @@ ALTER TABLE "Idea" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "Feedback" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "PitchDeck" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "PracticeSession" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Classroom" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "ClassMember" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Assignment" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "Submission" ENABLE ROW LEVEL SECURITY;
 
 COMMIT;

@@ -26,6 +26,8 @@ model User {
   ideas         Idea[]
   feedbacks     Feedback[]
   practiceSessions PracticeSession[]
+  classes       ClassMember[]
+  submissions   Submission[]
 }
 
 model Account {
@@ -138,16 +140,87 @@ model PracticeSession {
   aiFeedback   String?  @db.Text
   createdAt    DateTime @default(now())
 
-  ideaId  String
-  idea    Idea   @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  // A take belongs to an idea or an assignment
+  ideaId  String?
+  idea    Idea?   @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  assignmentId String?
+  assignment   Assignment? @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
   userId  String
   user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  submission Submission?
 
   @@index([ideaId])
+  @@index([assignmentId])
+  @@index([userId])
+}
+
+// ─── Classes ─────────────────────────────────────────────────
+// A class is the privacy boundary: nothing crosses from one class to another.
+model Classroom {
+  id        String   @id @default(cuid())
+  name      String
+  term      String?
+  joinCode  String   @unique
+  createdAt DateTime @default(now())
+
+  members     ClassMember[]
+  assignments Assignment[]
+}
+
+model ClassMember {
+  id          String    @id @default(cuid())
+  role        ClassRole @default(STUDENT)
+  consentedAt DateTime? // when a student accepted what the instructor can see
+  createdAt   DateTime  @default(now())
+
+  classroomId String
+  classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([classroomId, userId])
+  @@index([userId])
+}
+
+model Assignment {
+  id            String    @id @default(cuid())
+  title         String
+  instructions  String    @db.Text
+  dueAt         DateTime?
+  requiredTakes Int       @default(1)
+  createdAt     DateTime  @default(now())
+
+  classroomId String
+  classroom   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+
+  takes       PracticeSession[]
+  submissions Submission[]
+
+  @@index([classroomId])
+}
+
+// The one take a student chose to share with the instructor.
+model Submission {
+  id          String   @id @default(cuid())
+  submittedAt DateTime @default(now())
+
+  assignmentId String
+  assignment   Assignment      @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  takeId       String          @unique
+  take         PracticeSession @relation(fields: [takeId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, userId])
   @@index([userId])
 }
 
 // ─── Enums ───────────────────────────────────────────────────
+enum ClassRole {
+  INSTRUCTOR
+  STUDENT
+}
+
 enum UserRole {
   CREATOR
   REVIEWER

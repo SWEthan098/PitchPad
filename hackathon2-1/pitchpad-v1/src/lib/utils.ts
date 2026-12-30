@@ -61,3 +61,8 @@ export function countFillerWords(transcript: string): number {
     return count + (lower.match(regex)?.length ?? 0)
   }, 0)
 }
+
+/** Where to go after sign-in. Only paths on this site, so a crafted link cannot send people elsewhere. */
+export function safeCallback(url: string | null | undefined): string {
+  return url && /^\/(?![/\\])/.test(url) ? url : '/dashboard'
+}

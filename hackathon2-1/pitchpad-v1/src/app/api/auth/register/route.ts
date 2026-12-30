@@ -8,7 +8,6 @@ const schema = z.object({
   name:     z.string().min(2),
   email:    z.string().email(),
   password: z.string().min(8),
-  role:     z.enum(['CREATOR', 'REVIEWER']).optional(),
 })
 
 export async function POST(req: NextRequest) {
@@ -22,7 +21,6 @@ export async function POST(req: NextRequest) {
     const name = parsed.data.name.trim()
     const email = parsed.data.email.toLowerCase().trim()
     const password = parsed.data.password
-    const role = parsed.data.role ?? 'CREATOR'
 
     const exists = await prisma.user.findUnique({ where: { email } })
     if (exists) {
@@ -31,7 +29,7 @@ export async function POST(req: NextRequest) {
 
     const hashed = await bcrypt.hash(password, 12)
     const user = await prisma.user.create({
-      data: { name, email, password: hashed, role },
+      data: { name, email, password: hashed },
     })
 
     return NextResponse.json({

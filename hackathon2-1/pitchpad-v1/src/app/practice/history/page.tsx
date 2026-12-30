@@ -8,7 +8,7 @@ import Link from 'next/link'
 interface Take {
   id: string
   createdAt: string
-  ideaTitle: string
+  title: string
   durationSec: number
   wpm: number | null
   deliveryScore: number | null
@@ -175,7 +175,7 @@ export default function PracticeHistoryPage() {
                       {t.deliveryScore ?? '—'}
                     </span>
                     <span style={{ flex: 1, minWidth: 0 }}>
-                      <span style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#111', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.ideaTitle}</span>
+                      <span style={{ display: 'block', fontSize: 13, fontWeight: 500, color: '#111', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.title}</span>
                       <span style={{ display: 'block', fontSize: 12, color: '#999', marginTop: 2 }}>
                         {shortDate(t.createdAt)} · {clock(t.durationSec)}{t.wpm !== null && ` · ${t.wpm} WPM`} · {t.fillerWords} filler{t.fillerWords === 1 ? '' : 's'}
                       </span>

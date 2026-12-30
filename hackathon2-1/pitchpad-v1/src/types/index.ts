@@ -76,7 +76,8 @@ export interface PracticeSession {
   clarityScore?: number | null
   keywordMatch?: number | null
   aiFeedback?: string | null
-  ideaId: string
+  ideaId?: string | null
+  assignmentId?: string | null
   userId: string
   createdAt: Date
 }

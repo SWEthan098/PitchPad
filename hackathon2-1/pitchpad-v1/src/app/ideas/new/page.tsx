@@ -138,7 +138,7 @@ export default function NewIdeaPage() {
             </div>
             <div style={{ padding: 14, background: '#FFF0F2', borderRadius: 4, border: '1px solid #F5B8C0' }}>
               <p style={{ fontSize: 12, color: '#E2001A', margin: 0 }}>
-                ⚡ After submitting, your idea will be visible to reviewers for feedback.
+                ⚡ After submitting, your idea will be visible to your class instructors and PitchPad reviewers for feedback.
               </p>
             </div>
           </div>

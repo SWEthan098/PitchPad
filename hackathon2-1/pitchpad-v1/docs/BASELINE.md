@@ -50,7 +50,7 @@ No page layout, color, font, animation or component was changed.
 | Delivery score | 1-10, chosen by the language model from the transcript and the metrics above |
 
 WPM and the delivery score are saved with each take, and `/practice/history` charts them for their owner only.
-Databases created before this need `supabase/updates/001_practice_scores.sql`.
+Databases created before this need the files in `supabase/updates`, run in order.
 
 ## What was and was not verified
 
@@ -68,3 +68,19 @@ Prisma's own query engine (a driver adapter stood in), Supabase realtime alerts,
 - Alerts, `/api/ai-assistant` and `/api/pitch-deck` read a second set of Supabase tables that the app never writes to.
 - `/api/voice/analyze`, `lib/api.ts`, `Sidebar`, `FeedbackPanel` and `PitchDeckGenerator` are not used by any page.
 - The review queue uses `tp-*` Tailwind classes that are not defined, so it renders unstyled.
+
+## Classes
+
+Anyone can create a class and becomes its instructor. Students join with a code after accepting what the instructor can see.
+
+| Instructors see | Instructors never see |
+| --- | --- |
+| Name, email, whether the required practice is done | How many takes a student recorded beyond that |
+| The one take a student submits, with scores and transcript | Any take the student did not submit |
+| Ideas their students submit for review | Drafts, or ideas from other classes |
+
+The rules live in `src/lib/classes.ts` and `src/lib/access.ts`. Every route must go through them.
+Leaving a class deletes the student's submissions there; their own takes stay.
+
+Site-wide reviewers can no longer be created by signing up. Set `role` to `REVIEWER` in the `User` table instead.
+Each person can record 30 takes in 24 hours. Change it with the `MAX_TAKES_PER_DAY` environment variable.

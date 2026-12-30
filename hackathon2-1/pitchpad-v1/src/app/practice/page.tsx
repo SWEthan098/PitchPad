@@ -11,6 +11,7 @@ export default function PracticePage() {
   const { data: session, status } = useSession()
   const [ideas, setIdeas] = useState<any[]>([])
   const [selectedId, setSelectedId] = useState('')
+  const [assignment, setAssignment] = useState<{ id: string; title: string; instructions: string } | null>(null)
   const [recording, setRecording] = useState(false)
   const [processing, setProcessing] = useState(false)
   const [result, setResult] = useState<any>(null)
@@ -25,6 +26,16 @@ export default function PracticePage() {
     if (status === 'loading') return
     if (status === 'unauthenticated') {
       router.push('/auth/login')
+      return
+    }
+
+    // Opened from a class assignment: /practice?assignment=<id>
+    const assignmentId = new URLSearchParams(window.location.search).get('assignment')
+    if (assignmentId) {
+      fetch(`/api/assignments/${assignmentId}`)
+        .then(res => (res.ok ? res.json() : Promise.reject()))
+        .then(setAssignment)
+        .catch(() => setError('Could not open that assignment. Go back to your class and try again.'))
       return
     }
 
@@ -81,7 +92,7 @@ export default function PracticePage() {
       formData.append('audio', file)
       formData.append('duration', durationSec.toString())
 
-      const res = await fetch(`/api/ideas/${selectedId}/practice`, {
+      const res = await fetch(assignment ? `/api/assignments/${assignment.id}/practice` : `/api/ideas/${selectedId}/practice`, {
         method: 'POST',
         body: formData,
       })
@@ -113,8 +124,17 @@ export default function PracticePage() {
         <Link href="/practice/history" style={{ display: 'inline-block', fontSize: 13, color: '#E2001A', textDecoration: 'none', marginTop: 10 }}>View your progress →</Link>
       </div>
 
+      {assignment && (
+        <div className="lv-card anim-fade-up anim-stagger-1" style={{ padding: 20, marginBottom: 20 }}>
+          <span className="lv-label">Assignment</span>
+          <p style={{ fontSize: 15, fontWeight: 500, color: '#111', marginBottom: 6 }}>{assignment.title}</p>
+          <p style={{ fontSize: 13, color: '#666', lineHeight: 1.6, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{assignment.instructions}</p>
+          <Link href={`/assignments/${assignment.id}`} style={{ display: 'inline-block', fontSize: 13, color: '#E2001A', textDecoration: 'none', marginTop: 12 }}>Your takes and submission →</Link>
+        </div>
+      )}
+
       {/* Idea selector */}
-      <div className="lv-card anim-fade-up anim-stagger-1" style={{ padding: 20, marginBottom: 20 }}>
+      {!assignment && <div className="lv-card anim-fade-up anim-stagger-1" style={{ padding: 20, marginBottom: 20 }}>
         <label className="lv-label">Practice for which idea?</label>
         {ideas.length === 0 ? (
           <p style={{ color: '#999', fontSize: 13 }}>No ideas yet. Create an idea first to practice your pitch.</p>
@@ -123,7 +143,7 @@ export default function PracticePage() {
             {ideas.map(i => <option key={i.id} value={i.id}>{i.title}</option>)}
           </select>
         )}
-      </div>
+      </div>}
 
       {/* Recorder */}
       <div className="lv-card anim-fade-up anim-stagger-2" style={{ padding: 40, textAlign: 'center', marginBottom: 20 }}>
@@ -155,7 +175,7 @@ export default function PracticePage() {
 
         <div style={{ display: 'flex', justifyContent: 'center', gap: 12 }}>
           {!recording && !processing && (
-            <button onClick={start} disabled={!selectedId || ideas.length === 0} className="lv-btn lv-btn-primary" style={{ padding: '12px 32px' }}>
+            <button onClick={start} disabled={!assignment && !selectedId} className="lv-btn lv-btn-primary" style={{ padding: '12px 32px' }}>
               ● Start Recording
             </button>
           )}
@@ -238,6 +258,11 @@ export default function PracticePage() {
             <p style={{ fontSize: 12, color: '#666', lineHeight: 1.8, fontFamily: 'IBM Plex Mono' }}>{result.transcript}</p>
           </div>
 
+          {assignment && (
+            <Link href={`/assignments/${assignment.id}`} className="lv-btn lv-btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
+              Choose a take to submit →
+            </Link>
+          )}
           <button onClick={() => setResult(null)} className="lv-btn lv-btn-outline" style={{ width: '100%', justifyContent: 'center' }}>
             Record another take →
           </button>

@@ -4,11 +4,12 @@ import { Suspense, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
+import { safeCallback } from '@/lib/utils'
 
 function LoginContent() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
+  const callbackUrl = safeCallback(searchParams.get('callbackUrl'))
   const errorParam = searchParams.get('error')
 
   const [email, setEmail] = useState('')
@@ -205,7 +206,7 @@ function LoginContent() {
 
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#999' }}>
             <span>No account?</span>
-            <Link href="/auth/register" style={{ color: '#E2001A', textDecoration: 'none' }}>Create account →</Link>
+            <Link href={`/auth/register?callbackUrl=${encodeURIComponent(callbackUrl)}`} style={{ color: '#E2001A', textDecoration: 'none' }}>Create account →</Link>
           </div>
         </div>
 

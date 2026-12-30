@@ -27,6 +27,7 @@ export async function GET() {
         id: true, createdAt: true, durationSec: true, wpm: true, deliveryScore: true,
         fillerWords: true, clarityScore: true, transcript: true, aiFeedback: true,
         idea: { select: { title: true } },
+        assignment: { select: { title: true } },
       },
     }),
   ])
@@ -38,9 +39,9 @@ export async function GET() {
       avgScore: totals._avg.deliveryScore,
       bestScore: totals._max.deliveryScore,
     },
-    sessions: recent.map(({ aiFeedback, idea, fillerWords, ...s }) => ({
+    sessions: recent.map(({ aiFeedback, idea, assignment, fillerWords, ...s }) => ({
       ...s,
-      ideaTitle: idea.title,
+      title: idea?.title ?? assignment?.title ?? 'Practice',
       fillerWords,
       fillersPerMin: s.durationSec > 0 ? Math.round((fillerWords / s.durationSec) * 600) / 10 : null,
       feedback: aiFeedback ? parseJsonObject(aiFeedback) : null,

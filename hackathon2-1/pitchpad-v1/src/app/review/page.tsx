@@ -1,6 +1,7 @@
 // src/app/review/page.tsx
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { reviewableIdeas } from '@/lib/access'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { formatRelative, truncate } from '@/lib/utils'
@@ -8,13 +9,9 @@ import { formatRelative, truncate } from '@/lib/utils'
 export default async function ReviewQueuePage() {
   const session = await auth()
   if (!session) redirect('/auth/login')
-  if (session.user.role === 'CREATOR') redirect('/dashboard')
 
   const ideas = await prisma.idea.findMany({
-    where: {
-      status: { in: ['SUBMITTED', 'IN_REVIEW'] },
-      visibility: { in: ['TEAM', 'PUBLIC'] },
-    },
+    where: { ...reviewableIdeas(session.user), status: { in: ['SUBMITTED', 'IN_REVIEW'] } },
     include: {
       author: { select: { name: true, email: true } },
       _count: { select: { feedbacks: true } },

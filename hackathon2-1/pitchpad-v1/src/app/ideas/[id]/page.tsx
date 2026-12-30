@@ -96,7 +96,8 @@ export default function IdeaDetailPage() {
   }
 
   const scoreColor = (idea.pitchScore ?? 0) >= 70 ? '#00875A' : (idea.pitchScore ?? 0) >= 40 ? '#FF8800' : '#E2001A'
-  const isReviewer = session?.user?.role === 'REVIEWER'
+  // The API only returns someone else's idea to people who may review it
+  const isReviewer = !!session && idea.authorId !== session.user.id
   const isAuthor = idea.authorId === session?.user?.id
   const feedbacks = idea.feedbacks || []
 

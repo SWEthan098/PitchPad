@@ -4,6 +4,9 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { signIn } from 'next-auth/react'
+import { safeCallback } from '@/lib/utils'
+
+const callbackFromUrl = () => safeCallback(new URLSearchParams(window.location.search).get('callbackUrl'))
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -22,7 +25,7 @@ export default function RegisterPage() {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: name || email.split('@')[0], email, password, role: 'CREATOR' }),
+        body: JSON.stringify({ name: name || email.split('@')[0], email, password }),
       })
 
       if (!res.ok) {
@@ -43,7 +46,7 @@ export default function RegisterPage() {
       if (result?.error) {
         setError('Account created but login failed. Please try logging in.')
       } else {
-        router.push('/dashboard')
+        router.push(callbackFromUrl())
       }
     } catch (err: any) {
       setError(err.message ?? 'Registration failed')
@@ -55,7 +58,7 @@ export default function RegisterPage() {
   async function handleSSOSignIn(provider: 'microsoft-entra-id' | 'google') {
     setSsoLoading(provider)
     try {
-      await signIn(provider, { callbackUrl: '/dashboard' })
+      await signIn(provider, { callbackUrl: callbackFromUrl() })
     } catch (err) {
       setError('SSO sign-up failed. Please try again.')
       setSsoLoading(null)
