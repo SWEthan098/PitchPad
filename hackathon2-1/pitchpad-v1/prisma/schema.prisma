@@ -28,6 +28,7 @@ model User {
   practiceSessions PracticeSession[]
   classes       ClassMember[]
   submissions   Submission[]
+  aiUsage       AiUsage[]
 }
 
 model Account {
@@ -216,6 +217,21 @@ model Submission {
 }
 
 // ─── Enums ───────────────────────────────────────────────────
+// One row per paid AI call, for the monthly budget. Kept when a user is deleted, so the total stays right.
+model AiUsage {
+  id        String   @id @default(cuid())
+  use       String?  // take, deck or chat; null for a follow-up call
+  model     String
+  costUsd   Float
+  createdAt DateTime @default(now())
+
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+}
+
 enum ClassRole {
   INSTRUCTOR
   STUDENT

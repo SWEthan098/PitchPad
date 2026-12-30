@@ -5,7 +5,7 @@ import { Providers } from './providers'
 
 export const metadata: Metadata = {
   title: { default: 'PitchPad', template: '%s | PitchPad' },
-  description: 'Submit ideas, receive expert feedback, generate pitch decks with AI.',
+  description: 'Practice your sales pitch out loud, get AI coaching on your delivery, and submit your best take to your class.',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

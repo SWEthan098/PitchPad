@@ -120,7 +120,7 @@ export default function PracticePage() {
       <div className="anim-fade-up" style={{ marginBottom: 32 }}>
         <div style={{ width: 40, height: 3, background: '#E2001A', marginBottom: 12 }} />
         <h1 style={{ fontSize: 28, fontWeight: 300, color: '#111', letterSpacing: '-0.02em' }}>Voice Practice</h1>
-        <p style={{ color: '#999', fontSize: 13, marginTop: 4 }}>Record your pitch · Whisper transcribes · AI coaches you (1-10 rating)</p>
+        <p style={{ color: '#999', fontSize: 13, marginTop: 4 }}>Record your pitch · See your pace and fillers · Get AI coaching (1-10 rating)</p>
         <Link href="/practice/history" style={{ display: 'inline-block', fontSize: 13, color: '#E2001A', textDecoration: 'none', marginTop: 10 }}>View your progress →</Link>
       </div>
 
@@ -184,7 +184,7 @@ export default function PracticePage() {
               ■ Stop & Analyze
             </button>
           )}
-          {processing && <div style={{ fontSize: 13, color: '#999', paddingTop: 10 }}>Analyzing with Whisper + AI…</div>}
+          {processing && <div style={{ fontSize: 13, color: '#999', paddingTop: 10 }}>Analyzing your pitch…</div>}
         </div>
 
         {error && <p style={{ fontSize: 12, color: '#E2001A', marginTop: 16 }}>{error}</p>}

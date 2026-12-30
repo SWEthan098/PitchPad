@@ -7,12 +7,10 @@ import OpenAI from 'openai'
 import Anthropic from '@anthropic-ai/sdk'
 import { countFillerWords } from '@/lib/utils'
 import { COACH_MODEL, MAX_TOKENS, parseJsonObject, textFrom, transcriptionParams } from '@/lib/ai'
+import { checkAiBudget, logClaude, logTranscription } from '@/lib/ai-budget'
 
 const IDEAL_WPM_MIN = 130
 const IDEAL_WPM_MAX = 160
-
-// Every take costs money, and anyone can sign up. Override with MAX_TAKES_PER_DAY.
-const MAX_TAKES_PER_DAY = Number(process.env.MAX_TAKES_PER_DAY) || 30
 
 function calcPacingScore(wpm: number): number {
   if (wpm >= IDEAL_WPM_MIN && wpm <= IDEAL_WPM_MAX) return 95
@@ -48,16 +46,13 @@ export async function recordTake(req: NextRequest, userId: string, target: TakeT
 
   if (!audioFile) return NextResponse.json({ error: 'No audio file provided' }, { status: 400 })
 
-  const takesToday = await prisma.practiceSession.count({
-    where: { userId, createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
-  })
-  if (takesToday >= MAX_TAKES_PER_DAY) {
-    return NextResponse.json({ error: `You have reached the limit of ${MAX_TAKES_PER_DAY} takes in 24 hours.` }, { status: 429 })
-  }
+  const blocked = await checkAiBudget(userId, 'take')
+  if (blocked) return blocked
 
   let transcript = ''
   try {
     const transcription = await openai.audio.transcriptions.create(transcriptionParams(audioFile))
+    await logTranscription(userId, durationSec, audioFile.size)
     transcript = typeof transcription === 'string' ? transcription : (transcription as any).text ?? ''
   } catch (err) {
     console.error('Practice transcription failed:', err)
@@ -125,6 +120,7 @@ Rating guide:
 Be direct, specific, and encouraging. Return ONLY valid JSON.`
       }],
     })
+    await logClaude(userId, null, coachMsg.usage)
     aiText = textFrom(coachMsg)
   } catch (err) {
     console.error('Practice coaching failed:', err)

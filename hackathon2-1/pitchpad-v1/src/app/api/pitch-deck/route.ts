@@ -5,6 +5,7 @@ import { getSupabaseServerClient } from '@/lib/supabase'
 import { createAlert } from '@/lib/alerts'
 import Anthropic from '@anthropic-ai/sdk'
 import { COACH_MODEL, MAX_TOKENS, parseJsonObject, textFrom } from '@/lib/ai'
+import { checkAiBudget, logClaude } from '@/lib/ai-budget'
 import type { PitchSlide } from '@/types'
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY || 'missing' })
@@ -35,6 +36,8 @@ Return ONLY the JSON.`
 export async function POST(req: NextRequest) {
   const session = await auth()
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const blocked = await checkAiBudget(session.user.id, 'deck')
+  if (blocked) return blocked
 
   const { ideaId } = await req.json()
   const sb = getSupabaseServerClient()
@@ -79,6 +82,7 @@ Generate the 8-slide pitch deck JSON now.`.trim()
     messages: [{ role: 'user', content: userMessage }],
   })
 
+  await logClaude(session.user.id, 'deck', message.usage)
   const deckData = parseJsonObject<{ slides: PitchSlide[] }>(textFrom(message))
   if (!deckData?.slides?.length) {
     return NextResponse.json({ error: 'The AI returned an incomplete deck. Please try again.' }, { status: 502 })

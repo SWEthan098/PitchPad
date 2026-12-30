@@ -3,11 +3,9 @@
 // is an environment change instead of an edit to every route.
 import type Anthropic from '@anthropic-ai/sdk'
 
-// claude-sonnet-4-20250514 was retired on 2026-06-15. claude-sonnet-5-5 is the documented replacement.
-export const COACH_MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5'
-
-// whisper-1 shuts down on 2027-02-26.
-export const TRANSCRIBE_MODEL = process.env.OPENAI_TRANSCRIBE_MODEL || 'whisper-1'
+// The cheapest current model from each provider. If you change one, add its price to src/lib/ai-budget.ts.
+export const COACH_MODEL = process.env.ANTHROPIC_MODEL || 'claude-haiku-5-5'
+export const TRANSCRIBE_MODEL = process.env.OPENAI_TRANSCRIBE_MODEL || 'gpt-transcribe'
 
 // Current Claude models count thinking towards max_tokens, so the original 600-2000 limits can
 // cut an answer short. This is a ceiling, not a target.
@@ -33,12 +31,9 @@ export function parseJsonObject<T = any>(text: string): T | null {
   }
 }
 
-/** whisper-1 takes `language`. Its replacement, gpt-transcribe, uses `languages` instead and can detect it. */
+/** whisper-1 (gone on 2027-02-26) needs its own options. gpt-transcribe detects the language and returns JSON. */
 export function transcriptionParams(file: File) {
-  return {
-    file,
-    model: TRANSCRIBE_MODEL,
-    response_format: 'text' as const,
-    ...(TRANSCRIBE_MODEL.startsWith('whisper') ? { language: 'en' } : {}),
-  }
+  return TRANSCRIBE_MODEL.startsWith('whisper')
+    ? { file, model: TRANSCRIBE_MODEL, language: 'en', response_format: 'text' as const }
+    : { file, model: TRANSCRIBE_MODEL }
 }

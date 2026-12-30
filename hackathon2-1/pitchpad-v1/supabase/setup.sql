@@ -183,6 +183,18 @@ CREATE TABLE "Submission" (
     CONSTRAINT "Submission_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "AiUsage" (
+    "id" TEXT NOT NULL,
+    "use" TEXT,
+    "model" TEXT NOT NULL,
+    "costUsd" DOUBLE PRECISION NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "userId" TEXT,
+
+    CONSTRAINT "AiUsage_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
 
@@ -240,6 +252,12 @@ CREATE INDEX "Submission_userId_idx" ON "Submission"("userId");
 -- CreateIndex
 CREATE UNIQUE INDEX "Submission_assignmentId_userId_key" ON "Submission"("assignmentId", "userId");
 
+-- CreateIndex
+CREATE INDEX "AiUsage_createdAt_idx" ON "AiUsage"("createdAt");
+
+-- CreateIndex
+CREATE INDEX "AiUsage_userId_createdAt_idx" ON "AiUsage"("userId", "createdAt");
+
 -- AddForeignKey
 ALTER TABLE "Account" ADD CONSTRAINT "Account_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
@@ -285,6 +303,9 @@ ALTER TABLE "Submission" ADD CONSTRAINT "Submission_userId_fkey" FOREIGN KEY ("u
 -- AddForeignKey
 ALTER TABLE "Submission" ADD CONSTRAINT "Submission_takeId_fkey" FOREIGN KEY ("takeId") REFERENCES "PracticeSession"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
+-- AddForeignKey
+ALTER TABLE "AiUsage" ADD CONSTRAINT "AiUsage_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
 -- Row-level security with no policies blocks Supabase's public API from reading these tables.
 -- The app is unaffected: it connects as the tables' owner through DATABASE_URL.
 ALTER TABLE "User" ENABLE ROW LEVEL SECURITY;
@@ -299,5 +320,6 @@ ALTER TABLE "Classroom" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "ClassMember" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "Assignment" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "Submission" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "AiUsage" ENABLE ROW LEVEL SECURITY;
 
 COMMIT;

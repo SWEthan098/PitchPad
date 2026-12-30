@@ -61,12 +61,12 @@ export default function ExportPage() {
     setGenerating(true)
     try {
       const res = await fetch(`/api/ideas/${selected}/pitch`, { method: 'POST' })
-      if (!res.ok) throw new Error()
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error)
       setDeck(data.data?.slides || data.slides)
       toast.success('Pitch deck generated!')
-    } catch {
-      toast.error('Generation failed')
+    } catch (err: any) {
+      toast.error(err.message || 'Generation failed')
     } finally {
       setGenerating(false)
     }

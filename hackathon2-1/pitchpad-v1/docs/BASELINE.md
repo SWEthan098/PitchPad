@@ -62,8 +62,7 @@ Prisma's own query engine (a driver adapter stood in), Supabase realtime alerts,
 
 ## Deadlines and leftovers
 
-- **February 26, 2027:** `whisper-1` shuts down. `gpt-transcribe` works for the current metrics through
-  `OPENAI_TRANSCRIBE_MODEL`, but it has no word timestamps, which cadence scoring needs.
+- Transcription uses `gpt-transcribe`, which has no word timestamps. Cadence scoring will need a service that has them.
 - Next.js is on version 16. Keep it on the latest release of that line.
 - Alerts, `/api/ai-assistant` and `/api/pitch-deck` read a second set of Supabase tables that the app never writes to.
 - `/api/voice/analyze`, `lib/api.ts`, `Sidebar`, `FeedbackPanel` and `PitchDeckGenerator` are not used by any page.
@@ -83,4 +82,15 @@ The rules live in `src/lib/classes.ts` and `src/lib/access.ts`. Every route must
 Leaving a class deletes the student's submissions there; their own takes stay.
 
 Site-wide reviewers can no longer be created by signing up. Set `role` to `REVIEWER` in the `User` table instead.
-Each person can record 30 takes in 24 hours. Change it with the `MAX_TAKES_PER_DAY` environment variable.
+
+## AI budget
+
+All AI spending stops when the site reaches `AI_BUDGET_USD` (default 5) in a calendar month, UTC.
+Each person can also make 30 recordings, 10 decks and 40 assistant messages in 24 hours.
+Costs are estimates from the prices in `src/lib/ai-budget.ts`. To see the month so far, run this in Supabase:
+
+```sql
+select sum("costUsd") from "AiUsage" where "createdAt" >= date_trunc('month', now() at time zone 'utc');
+```
+
+Prepaid credits with auto-recharge turned off, at both providers, are the hard limit behind this.

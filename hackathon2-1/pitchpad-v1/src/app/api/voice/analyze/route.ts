@@ -5,6 +5,7 @@ import OpenAI from 'openai'
 import Anthropic from '@anthropic-ai/sdk'
 import { countFillerWords } from '@/lib/utils'
 import { COACH_MODEL, MAX_TOKENS, textFrom, transcriptionParams } from '@/lib/ai'
+import { checkAiBudget, logClaude, logTranscription } from '@/lib/ai-budget'
 
 const openai   = new OpenAI({ apiKey: process.env.OPENAI_API_KEY || 'missing' })
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY || 'missing' })
@@ -22,6 +23,8 @@ function calcPacingScore(wpm: number): number {
 export async function POST(req: NextRequest) {
   const session = await auth()
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const blocked = await checkAiBudget(session.user.id, 'take')
+  if (blocked) return blocked
 
   const formData = await req.formData()
   const audioFile = formData.get('audio') as File
@@ -31,6 +34,7 @@ export async function POST(req: NextRequest) {
 
   // ── Step 1: Transcribe with Whisper ─────────────────────────────
   const transcription = await openai.audio.transcriptions.create(transcriptionParams(audioFile))
+  await logTranscription(session.user.id, durationSec, audioFile.size)
   const transcript = typeof transcription === 'string' ? transcription : (transcription as any).text ?? ''
 
   // ── Step 2: Compute objective metrics ───────────────────────────
@@ -71,6 +75,7 @@ Be direct, encouraging, and specific. Reference actual words or phrases from the
     max_tokens: MAX_TOKENS,
     messages: [{ role: 'user', content: coachingPrompt }],
   })
+  await logClaude(session.user.id, null, coachingMsg.usage)
   const aiFeedback = textFrom(coachingMsg)
 
   // Keyword match is placeholder — in prod, compare against stored pitch deck keywords

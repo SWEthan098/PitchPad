@@ -4,6 +4,7 @@ import { auth } from '@/lib/auth'
 import { getSupabaseServerClient } from '@/lib/supabase'
 import Anthropic from '@anthropic-ai/sdk'
 import { COACH_MODEL, MAX_TOKENS, textFrom } from '@/lib/ai'
+import { checkAiBudget, logClaude } from '@/lib/ai-budget'
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY || 'missing' })
 
@@ -28,6 +29,8 @@ interface Feedback {
 export async function POST(req: NextRequest) {
   const session = await auth()
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const blocked = await checkAiBudget(session.user.id, 'chat')
+  if (blocked) return blocked
 
   const { messages } = await req.json()
   const sb = getSupabaseServerClient()
@@ -88,6 +91,7 @@ Tone: Direct, encouraging, specific. Keep responses under 250 words unless asked
     messages: messages.slice(-12), // last 12 turns
   })
 
+  await logClaude(session.user.id, 'chat', response.usage)
   const text = textFrom(response)
   return NextResponse.json({ data: text })
 }

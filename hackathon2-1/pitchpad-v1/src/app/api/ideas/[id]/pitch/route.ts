@@ -4,6 +4,7 @@ import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import Anthropic from '@anthropic-ai/sdk'
 import { COACH_MODEL, MAX_TOKENS, parseJsonObject, textFrom } from '@/lib/ai'
+import { checkAiBudget, logClaude } from '@/lib/ai-budget'
 
 export const maxDuration = 60
 
@@ -59,6 +60,9 @@ export async function POST(
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
+  const blocked = await checkAiBudget(session.user.id, 'deck')
+  if (blocked) return blocked
+
   const feedbackText = idea.feedbacks.length
     ? idea.feedbacks.map((f, i) =>
         `Reviewer ${i + 1}: ${f.content}` +
@@ -77,6 +81,7 @@ export async function POST(
         content: `TITLE: ${idea.title}\nPROBLEM: ${idea.problem}\nSOLUTION: ${idea.solution}\nMARKET: ${idea.market}\n${idea.ask ? `ASK: ${idea.ask}\n` : ''}FEEDBACK:\n${feedbackText}`
       }],
     })
+    await logClaude(session.user.id, 'deck', message.usage)
     deckData = parseJsonObject(textFrom(message))
   } catch (err) {
     console.error('Deck generation failed:', err)

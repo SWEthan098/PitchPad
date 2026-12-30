@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { visibleIdeas } from '@/lib/access'
 import Anthropic from '@anthropic-ai/sdk'
 import { COACH_MODEL, MAX_TOKENS, textFrom } from '@/lib/ai'
+import { checkAiBudget, logClaude } from '@/lib/ai-budget'
 
 export async function POST(req: NextRequest) {
   const session = await auth()
@@ -41,6 +42,18 @@ export async function POST(req: NextRequest) {
   } else {
     return NextResponse.json({ error: 'No messages provided' }, { status: 400 })
   }
+
+  // Bounds what one request can cost, and drops anything that is not a plain chat turn
+  messages = (Array.isArray(messages) ? messages : [])
+    .filter(m => (m?.role === 'user' || m?.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+    .slice(-12)
+    .map(m => ({ role: m.role, content: m.content.slice(0, 4000) }))
+  if (!messages.some(m => m.role === 'user')) {
+    return NextResponse.json({ error: 'No messages provided' }, { status: 400 })
+  }
+
+  const blocked = await checkAiBudget(session.user.id, 'chat')
+  if (blocked) return blocked
 
   const ideas = await prisma.idea.findMany({
     where: { authorId: session.user.id },
@@ -89,15 +102,15 @@ Be direct, specific, and encouraging. Keep responses under 250 words unless deta
   try {
     const client = new Anthropic({ apiKey: anthropicApiKey })
     // The page opens with an assistant greeting, but a conversation must start with a user turn.
-    const firstUser = messages.findIndex(m => m.role === 'user')
-    const turns = messages.slice(Math.max(firstUser, messages.length - 12))
+    const turns = messages.slice(messages.findIndex(m => m.role === 'user'))
     const response = await client.messages.create({
       model: COACH_MODEL,
       max_tokens: MAX_TOKENS,
       system,
-      messages: turns[0]?.role === 'assistant' ? turns.slice(1) : turns,
+      messages: turns,
     })
 
+    await logClaude(session.user.id, 'chat', response.usage)
     const reply = textFrom(response)
 
     return NextResponse.json({
