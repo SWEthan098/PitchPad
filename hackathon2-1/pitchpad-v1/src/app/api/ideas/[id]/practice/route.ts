@@ -21,10 +21,11 @@ function calcPacingScore(wpm: number): number {
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth()
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const { id } = await params
 
   const openaiApiKey = process.env.OPENAI_API_KEY
   const anthropicApiKey = process.env.ANTHROPIC_API_KEY
@@ -45,7 +46,7 @@ export async function POST(
   if (!audioFile) return NextResponse.json({ error: 'No audio file provided' }, { status: 400 })
 
   const idea = await prisma.idea.findFirst({
-    where: { id: params.id, ...visibleIdeas(session.user) },
+    where: { id, ...visibleIdeas(session.user) },
     select: { title: true, solution: true, market: true },
   })
   if (!idea) return NextResponse.json({ error: 'Idea not found' }, { status: 404 })
@@ -149,7 +150,7 @@ Be direct, specific, and encouraging. Return ONLY valid JSON.`
       clarityScore,
       keywordMatch,
       aiFeedback: JSON.stringify(evaluation),
-      ideaId: params.id,
+      ideaId: id,
       userId: session.user.id,
     },
   })

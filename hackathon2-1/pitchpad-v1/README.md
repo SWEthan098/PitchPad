@@ -1,6 +1,6 @@
 # PitchPad v2.0
 
-> Next.js 14 · Supabase JS Client · IBM Plex · 5 core screens
+> Next.js 16 · Supabase JS Client · IBM Plex · 5 core screens
 
 ---
 
@@ -8,7 +8,7 @@
 
 | Layer          | Technology                                  |
 |----------------|---------------------------------------------|
-| Framework      | Next.js 14 (App Router, Server Components)  |
+| Framework      | Next.js 16 (App Router, Server Components)  |
 | Hosting        | Vercel                                      |
 | Database       | Supabase (Postgres)                         |
 | Realtime       | Supabase Realtime (alerts channel)          |

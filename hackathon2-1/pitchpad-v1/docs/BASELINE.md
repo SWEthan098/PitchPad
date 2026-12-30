@@ -64,7 +64,7 @@ Prisma's own query engine (a driver adapter stood in), Supabase realtime alerts,
 
 - **February 26, 2027:** `whisper-1` shuts down. `gpt-transcribe` works for the current metrics through
   `OPENAI_TRANSCRIBE_MODEL`, but it has no word timestamps, which cadence scoring needs.
-- Next.js 14 no longer gets security fixes for its open advisories. Upgrade before a pilot.
+- Next.js is on version 16. Keep it on the latest release of that line.
 - Alerts, `/api/ai-assistant` and `/api/pitch-deck` read a second set of Supabase tables that the app never writes to.
 - `/api/voice/analyze`, `lib/api.ts`, `Sidebar`, `FeedbackPanel` and `PitchDeckGenerator` are not used by any page.
 - The review queue uses `tp-*` Tailwind classes that are not defined, so it renders unstyled.

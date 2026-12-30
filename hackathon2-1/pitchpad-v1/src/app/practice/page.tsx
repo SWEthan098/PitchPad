@@ -18,7 +18,7 @@ export default function PracticePage() {
   const [error, setError] = useState('')
   const mrRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<Blob[]>([])
-  const timerRef = useRef<NodeJS.Timeout>()
+  const timerRef = useRef<NodeJS.Timeout>(undefined)
   const startTimeRef = useRef<number>(0)
 
   useEffect(() => {

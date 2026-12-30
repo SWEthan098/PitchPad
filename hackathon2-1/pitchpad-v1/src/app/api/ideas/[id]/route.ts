@@ -6,13 +6,14 @@ import { hideAnonymousReviewer, visibleIdeas } from '@/lib/access'
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth()
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const { id } = await params
 
   const idea = await prisma.idea.findFirst({
-    where: { id: params.id, ...visibleIdeas(session.user) },
+    where: { id, ...visibleIdeas(session.user) },
     include: {
       feedbacks: {
         orderBy: { createdAt: 'desc' },
@@ -54,15 +55,16 @@ export async function GET(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth()
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const { id } = await params
 
   const body = await req.json()
 
   const idea = await prisma.idea.findUnique({
-    where: { id: params.id },
+    where: { id },
   })
 
   if (!idea) {
@@ -75,7 +77,7 @@ export async function PATCH(
   }
 
   const updated = await prisma.idea.update({
-    where: { id: params.id },
+    where: { id },
     data: {
       title: body.title,
       problem: body.problem,
@@ -93,13 +95,14 @@ export async function PATCH(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth()
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const { id } = await params
 
   const idea = await prisma.idea.findUnique({
-    where: { id: params.id },
+    where: { id },
   })
 
   if (!idea) {
@@ -112,7 +115,7 @@ export async function DELETE(
   }
 
   await prisma.idea.delete({
-    where: { id: params.id },
+    where: { id },
   })
 
   return NextResponse.json({ success: true })

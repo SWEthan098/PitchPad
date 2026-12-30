@@ -30,10 +30,11 @@ Return ONLY the JSON, no markdown fences.`
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const session = await auth()
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const { id } = await params
 
   const anthropicApiKey = process.env.ANTHROPIC_API_KEY
   if (!anthropicApiKey) {
@@ -43,7 +44,7 @@ export async function POST(
   const client = new Anthropic({ apiKey: anthropicApiKey })
 
   const idea = await prisma.idea.findUnique({
-    where: { id: params.id },
+    where: { id },
     include: {
       feedbacks: {
         where: { visibility: { in: ['TEAM', 'PUBLIC'] } },
@@ -87,7 +88,7 @@ export async function POST(
 
   // Upsert pitch deck
   const existingDeck = await prisma.pitchDeck.findFirst({
-    where: { ideaId: params.id },
+    where: { ideaId: id },
     orderBy: { version: 'desc' },
   })
 
@@ -102,7 +103,7 @@ export async function POST(
   } else {
     await prisma.pitchDeck.create({
       data: {
-        ideaId: params.id,
+        ideaId: id,
         slides: deckData.slides,
         version: 1,
       }
@@ -112,7 +113,7 @@ export async function POST(
   // Update idea pitch score
   if (deckData.strengthScore) {
     await prisma.idea.update({
-      where: { id: params.id },
+      where: { id },
       data: { pitchScore: deckData.strengthScore }
     })
   }
