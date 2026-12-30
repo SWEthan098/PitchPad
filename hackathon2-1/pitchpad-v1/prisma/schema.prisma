@@ -129,6 +129,8 @@ model PracticeSession {
   id           String   @id @default(cuid())
   transcript   String   @db.Text
   durationSec  Int
+  wpm          Int?
+  deliveryScore Float?   // 1-10, null when the AI gave no valid score
   fillerWords  Int      @default(0)
   pacingScore  Int?     // 0-100
   clarityScore Int?     // 0-100

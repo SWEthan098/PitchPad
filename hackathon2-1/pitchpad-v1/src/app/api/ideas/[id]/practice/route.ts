@@ -135,10 +135,15 @@ Be direct, specific, and encouraging. Return ONLY valid JSON.`
     overall: aiText || 'AI coaching is unavailable right now. Your measured metrics are below.',
   }
 
+  const rawScore = Number(evaluation.delivery_score ?? NaN)
+  const deliveryScore = rawScore >= 1 && rawScore <= 10 ? rawScore : null
+
   const practiceSession = await prisma.practiceSession.create({
     data: {
       transcript,
       durationSec,
+      wpm,
+      deliveryScore,
       fillerWords,
       pacingScore,
       clarityScore,
@@ -152,7 +157,7 @@ Be direct, specific, and encouraging. Return ONLY valid JSON.`
   return NextResponse.json({
     transcript,
     evaluation: {
-      delivery_score: evaluation.delivery_score ?? null,
+      delivery_score: deliveryScore,
       overall: evaluation.overall ?? '',
       strengths: evaluation.strengths ?? '',
       improvements: evaluation.improvements ?? '',

@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { RECORDER_OPTIONS, recordingFile } from '@/lib/recording'
 
 export default function PracticePage() {
@@ -109,6 +110,7 @@ export default function PracticePage() {
         <div style={{ width: 40, height: 3, background: '#E2001A', marginBottom: 12 }} />
         <h1 style={{ fontSize: 28, fontWeight: 300, color: '#111', letterSpacing: '-0.02em' }}>Voice Practice</h1>
         <p style={{ color: '#999', fontSize: 13, marginTop: 4 }}>Record your pitch · Whisper transcribes · AI coaches you (1-10 rating)</p>
+        <Link href="/practice/history" style={{ display: 'inline-block', fontSize: 13, color: '#E2001A', textDecoration: 'none', marginTop: 10 }}>View your progress →</Link>
       </div>
 
       {/* Idea selector */}

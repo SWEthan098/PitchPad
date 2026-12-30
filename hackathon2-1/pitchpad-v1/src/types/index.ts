@@ -69,6 +69,8 @@ export interface PracticeSession {
   id: string
   transcript: string
   durationSec: number
+  wpm?: number | null
+  deliveryScore?: number | null
   fillerWords: number
   pacingScore?: number | null
   clarityScore?: number | null

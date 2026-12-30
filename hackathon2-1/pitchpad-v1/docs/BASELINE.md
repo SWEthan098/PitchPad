@@ -49,6 +49,9 @@ No page layout, color, font, animation or component was changed.
 | Keyword match (stored, not shown) | share of the idea's title, solution and market words that were spoken |
 | Delivery score | 1-10, chosen by the language model from the transcript and the metrics above |
 
+WPM and the delivery score are saved with each take, and `/practice/history` charts them for their owner only.
+Databases created before this need `supabase/updates/001_practice_scores.sql`.
+
 ## What was and was not verified
 
 Verified in Chrome with a local Postgres: sign-in, idea creation, recording, WPM, fillers, clarity, delivery score,

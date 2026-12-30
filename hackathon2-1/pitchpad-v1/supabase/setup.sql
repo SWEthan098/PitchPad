@@ -118,6 +118,8 @@ CREATE TABLE "PracticeSession" (
     "id" TEXT NOT NULL,
     "transcript" TEXT NOT NULL,
     "durationSec" INTEGER NOT NULL,
+    "wpm" INTEGER,
+    "deliveryScore" DOUBLE PRECISION,
     "fillerWords" INTEGER NOT NULL DEFAULT 0,
     "pacingScore" INTEGER,
     "clarityScore" INTEGER,
